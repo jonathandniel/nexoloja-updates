@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emissor SL1">
+<title>NexoLoja — Emissor SL1 Mobile PWA v3</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root {
+    --bg: #0B1120;
+    --card: #151F32;
+    --card2: #0F172A;
+    --border: #26334D;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --green: #10B981;
+    --green-dark: #064E3B;
+    --gold: #FACC15;
+    --amber-bg: #451A03;
+    --amber-bd: #F59E0B;
+    --danger: #EF4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    background: var(--card2);
+    border-bottom: 2px solid var(--green);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand-title { font-size: 15px; font-weight: 800; color: var(--gold); letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge-vault {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    background: #1E293B;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .badge-vault.ok { background: var(--green-dark); border-color: var(--green); color: #A7F3D0; }
+  .badge-vault.warn { background: #7F1D1D; border-color: var(--danger); color: #FECACA; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px; }
+  .install-banner {
+    background: linear-gradient(135deg, #064E3B, #0F172A);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .install-banner.show { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #34D399;
+    text-transform: uppercase;
+    margin: 0 0 10px 0;
+    letter-spacing: 0.4px;
+  }
+  label { display: block; font-size: 11.5px; font-weight: 700; color: #CBD5E1; margin-bottom: 4px; }
+  input[type="text"], input[type="tel"], input[type="password"], input[type="date"], select, textarea {
+    width: 100%;
+    min-height: 43px;
+    background: var(--card2);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 11px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+  .row-mch { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+  .mb10 { margin-bottom: 10px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+  }
+  .btn-sm { min-height: 37px; font-size: 12px; padding: 6px 11px; width: auto; }
+  .btn-gold { background: var(--gold); color: #09090B; }
+  .btn-green { background: var(--green); color: #022C22; }
+  .btn-dark { background: #1E293B; color: var(--text); border: 1px solid #334155; }
+  .btn-niche {
+    background: #0F172A;
+    color: var(--gold);
+    border: 1.5px solid #3B82F6;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .niche-summary { font-size: 11.5px; color: #93C5FD; margin-top: 4px; line-height: 1.35; }
+  .mods-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+    margin-bottom: 10px;
+  }
+  .chk-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.8px;
+    font-weight: 600;
+    color: #E2E8F0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chk-line input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; flex-shrink: 0; }
+  .homol-box {
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber-bd);
+    border-radius: 9px;
+    padding: 10px 11px;
+    margin-bottom: 10px;
+  }
+  .homol-sub { font-size: 11px; color: #FDE68A; margin-top: 4px; line-height: 1.35; }
+  .price-box {
+    background: #052E16;
+    border: 1.5px solid #16A34A;
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin-bottom: 11px;
+  }
+  .price-main { font-size: 13.5px; font-weight: 800; color: var(--gold); }
+  .price-sub { font-size: 10.8px; color: #DCFCE7; margin-top: 2px; }
+  .out-key {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    background: #FEF9C3;
+    color: #09090B;
+    height: 82px;
+    resize: none;
+    margin: 10px 0 8px 0;
+  }
+  .hist-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 7px;
+    cursor: pointer;
+  }
+  .hist-item:active { border-color: var(--gold); }
+  .hist-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: var(--gold); }
+  .hist-mid { font-size: 11.2px; color: #E2E8F0; margin-top: 2px; }
+  .hist-bot { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.84);
+    z-index: 60;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    background: var(--card);
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    border-radius: 16px 16px 0 0;
+    border-top: 2px solid var(--gold);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .niche-list {
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card2);
+    padding: 6px 9px;
+    margin: 8px 0 10px 0;
+    flex: 1;
+  }
+  .niche-row {
+    padding: 8px 2px;
+    border-bottom: 1px solid #1E293B;
+  }
+  .niche-row:last-child { border-bottom: none; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #10B981;
+    color: #022C22;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    z-index: 99;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="brand-title">🛠️ NexoLoja • Emissor SL1 v3</div>
+    <div class="brand-sub" id="lblModoApp">Modular Multi-Nichos &amp; Homologação</div>
+  </div>
+  <button type="button" class="badge-vault warn" id="btnStatusCofre" onclick="abrirModalCofre()">🔐 Vincular Cofre</button>
+</div>
+
+<div class="wrap">
+  <div class="install-banner" id="boxInstalarPwa">
+    <div style="font-size:12.5px;font-weight:800;color:#FACC15;margin-bottom:4px;" id="tituloInstalarPwa">📲 Fixar como Aplicativo em Tela Cheia</div>
+    <div style="font-size:11.5px;color:#E2E8F0;margin-bottom:8px;line-height:1.35;" id="textoInstalarPwa">Instale na tela inicial do celular para abrir sem barra de navegador e usar 100% offline.</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-gold btn-sm" id="btnAcionarInstall" onclick="instalarPwaAgora()">📲 Instalar Aplicativo Agora</button><button type="button" class="btn btn-gold btn-sm" id="btnCopiarCofreIos" style="display:none;" onclick="copiarCofreAtual()">📋 1º Copiar Cofre</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('boxInstalarPwa').classList.remove('show')">Ocultar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">① Dados do Cliente &amp; Terminal</div>
+    <div class="mb10">
+      <label>Loja / Nome Fantasia do Cliente *</label>
+      <input type="text" id="txtCliente" placeholder="Ex: Comercial Silva &amp; Cia" autocomplete="off">
+    </div>
+    <div class="row2">
+      <div>
+        <label>CPF ou CNPJ *</label>
+        <input type="tel" id="txtDoc" placeholder="11 ou 14 dígitos" autocomplete="off">
+      </div>
+      <div>
+        <label>WhatsApp (c/ DDD)</label>
+        <input type="tel" id="txtWhats" placeholder="(31) 99999-0000" autocomplete="off">
+      </div>
+    </div>
+    <label>Código da Máquina (MCH-...) *</label>
+    <div class="row-mch">
+      <input type="text" id="txtMaquina" placeholder="MCH-XXXX-XXXX-XXXX" style="font-family:Consolas,monospace;text-transform:uppercase;" autocomplete="off">
+      <button type="button" class="btn btn-dark btn-sm" onclick="colarCodigoMaquinaInteligente()">📋 Colar</button>
+    </div>
+    <div>
+      <label>Papel deste Computador na Loja</label>
+      <select id="cmbTerminal" onchange="recalcularPreco()">
+        <option value="PRINCIPAL">1º PC Principal / Servidor (100%)</option>
+        <option value="ADICIONAL_REDE">2º+ PC Adicional em Rede (50% OFF)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">② Pacote, Multi-Nichos &amp; Ambiente</div>
+    <div class="mb10">
+      <label>1. Nível do Pacote (Escada Comercial)</label>
+      <select id="cmbNivel" onchange="aoMudarNivelPacote()">
+        <option value="COMPLETO_OS">3. Completo + OS &amp; Nichos</option>
+        <option value="COMERCIO_PRO">2. Comércio Pro &amp; Equipe</option>
+        <option value="ESSENCIAL">1. Comércio Essencial (Limpo)</option>
+        <option value="PERSONALIZADO">4. Personalizado (Marcar Abaixo)</option>
+      </select>
+    </div>
+
+    <div class="mb10">
+      <label>2. Vocação / Nichos do Cliente (Marque 1 ou Vários)</label>
+      <button type="button" class="btn btn-niche" id="btnAbrirNichos" onclick="abrirModalNichos()">
+        <span id="lblBtnNichos">🎯 1 Nicho: Comércio Geral</span>
+        <span>▾</span>
+      </button>
+      <div class="niche-summary" id="lblResumoNichos">Comércio Geral</div>
+    </div>
+
+    <div class="mods-grid">
+      <label class="chk-line"><input type="checkbox" checked disabled> ✔ Base PDV &amp; Caixa</label>
+      <label class="chk-line"><input type="checkbox" id="m_VAREJO_PRO" checked onchange="aoClicarModuloManual()"> Kit Varejo &amp; Grades</label>
+      <label class="chk-line"><input type="checkbox" id="m_XML_FOTOS" checked onchange="aoClicarModuloManual()"> [F4] XML &amp; Fotos</label>
+      <label class="chk-line"><input type="checkbox" id="m_ETIQUETAS" checked onchange="aoClicarModuloManual()"> [F4] Etiquetas</label>
+      <label class="chk-line"><input type="checkbox" id="m_CREDIARIO_CRM" checked onchange="aoClicarModuloManual()"> [F5] Crediário/CRM</label>
+      <label class="chk-line"><input type="checkbox" id="m_EQUIPE" checked onchange="aoClicarModuloManual()"> [F6] Equipe</label>
+      <label class="chk-line"><input type="checkbox" id="m_FINANCEIRO_DRE" checked onchange="aoClicarModuloManual()"> [F8] DRE &amp; Folha</label>
+      <label class="chk-line"><input type="checkbox" id="m_OS_BANCADA" checked onchange="aoClicarModuloManual()"> [F3] Bancada / OS</label>
+      <label class="chk-line"><input type="checkbox" id="m_IMEI_TRADEIN" onchange="aoClicarModuloManual()"> Celular IMEI/Troca</label>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>Ciclo de Validade</label>
+        <select id="cmbPlano" onchange="aoMudarCicloPlano()">
+          <option value="ANUAL" selected>ANUAL</option>
+          <option value="MENSAL">MENSAL</option>
+          <option value="VITALICIA">VITALICIA</option>
+          <option value="TESTE_15_DIAS">TESTE_15_DIAS</option>
+        </select>
+      </div>
+      <div>
+        <label>Válida Até</label>
+        <input type="date" id="txtValidade">
+      </div>
+    </div>
+
+    <div class="homol-box">
+      <label class="chk-line" style="color:#FEF3C7;font-weight:800;font-size:12.5px;">
+        <input type="checkbox" id="chkHomologacao">
+        🧪 Iniciar em Modo Homologação / Treinamento
+      </label>
+      <div class="homol-sub">Ativa a faixa de treino e recibos sem valor comercial. Ao emitir depois a chave definitiva desmarcada, o PC do cliente abre o Assistente de Virada Seletiva!</div>
+    </div>
+
+    <div class="price-box">
+      <div class="price-main" id="lblPrecoSugerido">💰 Valor Sugerido: R$ 750,00/ano</div>
+      <div class="price-sub" id="lblDicaUpgrade">Upgrades Anuais: Essencial -&gt; Pro (+R$ 140) | Pro -&gt; Completo (+R$ 160)</div>
+    </div>
+
+    <div class="mb10">
+      <label>🔒 Senha do Seu Cofre Mestre *</label>
+      <input type="password" id="txtSenhaCofre" placeholder="Digite sua senha pessoal do cofre..." autocomplete="current-password">
+    </div>
+
+    <button type="button" class="btn btn-gold" id="btnEmitirSl1" onclick="emitirChaveSl1()">🔑 EMITIR E COPIAR CHAVE SL1</button>
+
+    <textarea id="txtChaveSaida" class="out-key" readonly placeholder="A chave assinada SL1... aparecerá aqui após clicar acima."></textarea>
+
+    <div class="row2" style="margin-bottom:0;">
+      <button type="button" class="btn btn-dark" onclick="copiarChaveEmitida()">📋 Copiar Chave</button>
+      <button type="button" class="btn btn-green" onclick="enviarChaveWhatsApp()">📲 Enviar WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="sec-title" style="margin:0;">③ Histórico no Celular (Toque p/ Renovar ou Virar Chave)</div>
+      <button type="button" class="btn btn-dark btn-sm" onclick="exportarHistoricoCsv()">⬇ CSV</button>
+    </div>
+    <div id="listaHistoricoMobile" style="font-size:12px;color:var(--muted);">Nenhuma chave emitida neste aparelho ainda.</div>
+  </div>
+</div>
+
+<!-- MODAL: SELETOR MULTIPLO DOS 17 NICHOS -->
+<div class="modal-bg" id="modalNichos">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-size:14px;font-weight:800;color:var(--gold);">🎯 Selecionar Nichos (1 ou Vários)</div>
+      <button type="button" class="btn btn-dark btn-sm" onclick="fecharModalNichos(false)">✖</button>
+    </div>
+    <input type="text" id="txtBuscaNicho" placeholder="🔎 Filtrar ramo (ex: chaveiro, celular, ótica, pet)..." oninput="filtrarListaNichos()">
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+      <button type="button" class="btn btn-dark btn-sm" onclick="marcarTodosNichos(true)">Marcar Todos (17)</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="marcarTodosNichos(false)">Limpar</button>
+      <span id="lblContagemModalNichos" style="font-size:11.5px;font-weight:800;color:#34D399;margin-left:auto;">1 marcado</span>
+    </div>
+    <div class="niche-list" id="containerCheckboxesNichos"></div>
+    <button type="button" class="btn btn-green" onclick="fecharModalNichos(true)">✔ CONFIRMAR NICHOS SELECIONADOS</button>
+  </div>
+</div>
+
+<!-- MODAL: GERENCIAR COFRE MESTRE NLVAULT3 -->
+<div class="modal-bg" id="modalCofre">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="font-size:14px;font-weight:800;color:var(--gold);">🔐 Cofre Criptografado (NLVAULT3)</div>
+      <button type="button" class="btn btn-dark btn-sm" onclick="fecharModalCofre()">✖</button>
+    </div>
+    <div style="font-size:11.8px;color:#CBD5E1;line-height:1.4;margin-bottom:8px;">
+      Cole abaixo o código <b>NLVAULT3...</b> gerado em <b>[F11] -&gt; Aba 4</b> no seu PC Matriz (ou carregue o arquivo <code>.nlvault</code>). Ele fica salvo criptografado neste aparelho para uso 100% offline.
+    </div>
+    <textarea id="txtInputVault" style="height:105px;font-family:Consolas,monospace;font-size:11px;margin-bottom:8px;" placeholder="NLVAULT3...."></textarea>
+    <div style="margin-bottom:10px;">
+      <label>Ou selecionar arquivo .nlvault salvo no celular:</label>
+      <input type="file" id="fileVaultInput" accept=".nlvault,.txt" onchange="importarArquivoVault(event)" style="font-size:12px;padding:6px;">
+    </div>
+    <div class="row2">
+      <button type="button" class="btn btn-green" onclick="salvarCofreManual()">💾 Salvar Cofre</button>
+      <button type="button" class="btn btn-dark" onclick="copiarCofreAtual()">📋 Copiar Meu Cofre</button>
+    </div>
+    <button type="button" class="btn btn-dark btn-sm" style="color:#FCA5A5;border-color:#7F1D1D;width:100%;" onclick="removerCofreDoAparelho()">🗑 Remover Cofre Deste Aparelho</button>
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">Copiado!</div>
+
+<script>
+const EMBEDDED_VAULT = "";
+const REGISTER_SW = true;
+const STORAGE_VAULT_KEY = "nexoloja_sl1_nlvault3";
+const STORAGE_HIST_KEY  = "nexoloja_sl1_hist_v3";
+
+const TODOS_17_RAMOS = [
+  { tag: "COMERCIO_GERAL",        curto: "Comércio Geral",        completo: "Comércio Geral, Variedades & Presentes", os: false, imei: false },
+  { tag: "MERCEARIA_BEBIDAS",     curto: "Mercearia & Bebidas",   completo: "Mercearia, Bebidas & Hortifruti", os: false, imei: false },
+  { tag: "PAPELARIA_LIVRARIA",    curto: "Papelaria & Xerox",     completo: "Papelaria, Livraria, Bazar & Xerox", os: false, imei: false },
+  { tag: "OTICA",                 curto: "Ótica",                 completo: "Ótica (Armações, Solares, Lentes & Lab)", os: true,  imei: false },
+  { tag: "JOALHERIA_SEMIJOIAS",   curto: "Joalheria & Pratas",    completo: "Joalheria, Pratas 925 & Semi-Joias", os: true,  imei: false },
+  { tag: "RELOJOARIA",            curto: "Relojoaria",            completo: "Relojoaria (Relógios, Pulseiras & Bancada)", os: true,  imei: false },
+  { tag: "ROUPAS_BOUTIQUE",       curto: "Roupas & Boutique",     completo: "Loja de Roupas, Moda & Boutique", os: false, imei: false },
+  { tag: "CALCADOS_BOLSAS",       curto: "Calçados & Bolsas",     completo: "Loja de Calçados, Tênis, Bolsas & Sapataria", os: false, imei: false },
+  { tag: "COSMETICOS_PERFUMARIA", curto: "Cosméticos & Beleza",   completo: "Cosméticos, Perfumaria & Beleza", os: false, imei: false },
+  { tag: "PETSHOP_RACOES",        curto: "Pet Shop & Rações",     completo: "Pet Shop, Casa de Rações (KG) & Banho", os: false, imei: false },
+  { tag: "CELULARES_LOJA",        curto: "Loja Celulares",        completo: "Loja de Celulares & Acessórios", os: false, imei: true },
+  { tag: "ASSISTENCIA_CELULAR",   curto: "Assistência Celular",   completo: "Assistência Técnica de Celulares & Peças", os: true,  imei: true },
+  { tag: "INFORMATICA_TI",        curto: "Informática & TI",      completo: "Informática, Periféricos, Redes & TI", os: true,  imei: false },
+  { tag: "CHAVEIRO_FECHADURAS",   curto: "Chaveiro & Fechaduras", completo: "Chaveiro, Fechaduras & Chaves Codificadas", os: true,  imei: false },
+  { tag: "FERRAGENS_ELETRICA",    curto: "Ferragens & Elétrica",  completo: "Ferragens, Elétrica, Hidráulica & Materiais", os: false, imei: false },
+  { tag: "AUTOPECAS_MOTOPECAS",   curto: "Autopeças & Motopeças", completo: "Autopeças, Motopeças, Óleos & Box Rápido", os: true,  imei: false },
+  { tag: "BICICLETARIA_OFICINA",  curto: "Bicicletaria & Oficina",completo: "Bicicletaria, E-Bike & Oficina", os: true,  imei: false }
+];
+
+const MOD_IDS = ["VAREJO_PRO","XML_FOTOS","ETIQUETAS","CREDIARIO_CRM","EQUIPE","FINANCEIRO_DRE","OS_BANCADA","IMEI_TRADEIN"];
+
+let nichosSelecionados = ["COMERCIO_GERAL"];
+let deferredInstallPrompt = null;
+let cacheChaveDesbloqueada = null;
+
+function mostrarToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { el.style.display = "none"; }, 2300);
+}
+
+async function salvarVaultPersistente(token) {
+  const limpo = (token || "").trim();
+  if (!limpo.startsWith("NLVAULT3.")) throw new Error("O código do cofre deve iniciar por NLVAULT3.");
+  try { localStorage.setItem(STORAGE_VAULT_KEY, limpo); } catch (_) {}
+  if ("caches" in window) {
+    try {
+      const c = await caches.open("nexoloja-vault-store-v3");
+      await c.put("./__local_vault__", new Response(limpo, { headers: { "Content-Type": "text/plain" } }));
+    } catch (_) {}
+  }
+  cacheChaveDesbloqueada = null;
+  atualizarStatusVisualCofre(limpo);
+}
+
+async function carregarVaultPersistente() {
+  if (window.location.hash && window.location.hash.includes("vault=NLVAULT3.")) {
+    const m = window.location.hash.match(/vault=(NLVAULT3\.[A-Za-z0-9_-]+)/);
+    if (m && m[1]) {
+      await salvarVaultPersistente(m[1]);
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_) {}
+      mostrarToast("✔ Cofre Mestre vinculado com sucesso!");
+      return m[1];
+    }
+  }
+  let salvo = "";
+  try { salvo = localStorage.getItem(STORAGE_VAULT_KEY) || ""; } catch (_) {}
+  if (!salvo && "caches" in window) {
+    try {
+      const c = await caches.open("nexoloja-vault-store-v3");
+      const r = await c.match("./__local_vault__");
+      if (r) {
+        salvo = (await r.text()).trim();
+        if (salvo) { try { localStorage.setItem(STORAGE_VAULT_KEY, salvo); } catch (_) {} }
+      }
+    } catch (_) {}
+  }
+  if (!salvo && EMBEDDED_VAULT && EMBEDDED_VAULT.startsWith("NLVAULT3.")) {
+    salvo = EMBEDDED_VAULT;
+  }
+  atualizarStatusVisualCofre(salvo);
+  return salvo;
+}
+
+function obterVaultSincronoOuEmbutido() {
+  try {
+    const s = localStorage.getItem(STORAGE_VAULT_KEY);
+    if (s && s.startsWith("NLVAULT3.")) return s;
+  } catch (_) {}
+  if (EMBEDDED_VAULT && EMBEDDED_VAULT.startsWith("NLVAULT3.")) return EMBEDDED_VAULT;
+  return "";
+}
+
+function atualizarStatusVisualCofre(token) {
+  const btn = document.getElementById("btnStatusCofre");
+  if (token && token.startsWith("NLVAULT3.")) {
+    btn.textContent = "🔒 Cofre Pronto";
+    btn.className = "badge-vault ok";
+  } else {
+    btn.textContent = "🔐 Vincular Cofre";
+    btn.className = "badge-vault warn";
+  }
+}
+
+function abrirModalCofre() {
+  document.getElementById("txtInputVault").value = obterVaultSincronoOuEmbutido();
+  document.getElementById("modalCofre").classList.add("open");
+}
+function fecharModalCofre() {
+  document.getElementById("modalCofre").classList.remove("open");
+}
+async function salvarCofreManual() {
+  try {
+    const v = document.getElementById("txtInputVault").value.trim();
+    await salvarVaultPersistente(v);
+    fecharModalCofre();
+    mostrarToast("✔ Cofre salvo no aparelho!");
+  } catch (e) { alert(e.message); }
+}
+function importarArquivoVault(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = async function() {
+    document.getElementById("txtInputVault").value = String(rd.result || "").trim();
+    await salvarCofreManual();
+  };
+  rd.readAsText(f);
+}
+function copiarCofreAtual() {
+  const v = obterVaultSincronoOuEmbutido();
+  if (!v) { alert("Nenhum cofre vinculado ainda."); return; }
+  copiarTexto(v);
+  mostrarToast("📋 Código NLVAULT3 copiado!");
+}
+async function removerCofreDoAparelho() {
+  if (!confirm("Deseja remover o cofre criptografado deste celular?")) return;
+  try { localStorage.removeItem(STORAGE_VAULT_KEY); } catch (_) {}
+  if ("caches" in window) { try { await caches.delete("nexoloja-vault-store-v3"); } catch (_) {} }
+  cacheChaveDesbloqueada = null;
+  atualizarStatusVisualCofre("");
+  fecharModalCofre();
+}
+
+function inicializarPwa() {
+  const emStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const lbl = document.getElementById("lblModoApp");
+  if (emStandalone) {
+    lbl.textContent = "📱 App Tela Cheia Offline Ativo";
+  } else if (window.location.protocol === "file:" || window.location.protocol === "content:") {
+    lbl.textContent = "📄 Modo Arquivo Local Offline";
+  }
+
+  if (REGISTER_SW && "serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!emStandalone) {
+      document.getElementById("boxInstalarPwa").classList.add("show");
+    }
+  });
+
+  window.addEventListener("appinstalled", function() {
+    deferredInstallPrompt = null;
+    document.getElementById("boxInstalarPwa").classList.remove("show");
+    mostrarToast("🎉 Aplicativo instalado na tela inicial!");
+  });
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (!emStandalone && window.location.protocol === "https:") {
+    const box = document.getElementById("boxInstalarPwa");
+    if (isIos) {
+      document.getElementById("tituloInstalarPwa").textContent = "📲 Fixar como App Tela Cheia no iPhone";
+      document.getElementById("textoInstalarPwa").textContent = "Toque no botão Compartilhar [⬆️] do Safari abaixo e escolha 'Adicionar à Tela de Início'.";
+      document.getElementById("btnAcionarInstall").style.display = "none"; var bIos = document.getElementById("btnCopiarCofreIos"); if (bIos) bIos.style.display = "inline-flex";
+      box.classList.add("show");
+    } else {
+      setTimeout(function() { if (!emStandalone) box.classList.add("show"); }, 900);
+    }
+  }
+}
+
+async function instalarPwaAgora() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById("boxInstalarPwa").classList.remove("show");
+  } else {
+    alert("Para instalar em tela cheia:\n\n1. Toque nos 3 pontinhos (⋮) no canto superior direito do Chrome.\n2. Toque em 'Instalar aplicativo' ou 'Adicionar à tela inicial'.");
+  }
+}
+
+function parsearTagsNicho(bruto) {
+  if (!bruto) return ["COMERCIO_GERAL"];
+  const up = String(bruto).trim().toUpperCase();
+  if (up === "MULTI_NICHO") return TODOS_17_RAMOS.map(function(r) { return r.tag; });
+  const set = new Set();
+  up.split(/[+,;|]/).map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(p) {
+    if (p === "MODA_CALCADOS") { set.add("ROUPAS_BOUTIQUE"); set.add("CALCADOS_BOLSAS"); }
+    else if (p === "CELULAR_ASSISTENCIA") { set.add("CELULARES_LOJA"); set.add("ASSISTENCIA_CELULAR"); }
+    else if (p === "CHAVEIRO_FERRAGENS") { set.add("CHAVEIRO_FECHADURAS"); set.add("FERRAGENS_ELETRICA"); }
+    else if (p === "RELOJOARIA_OTICA") { set.add("RELOJOARIA"); set.add("OTICA"); set.add("JOALHERIA_SEMIJOIAS"); }
+    else if (TODOS_17_RAMOS.some(function(r) { return r.tag === p; })) set.add(p);
+  });
+  if (set.size === 0) set.add("COMERCIO_GERAL");
+  return TODOS_17_RAMOS.filter(function(r) { return set.has(r.tag); }).map(function(r) { return r.tag; });
+}
+
+function serializarTagsParaChave(tags) {
+  const ord = parsearTagsNicho((tags || []).join("+"));
+  return ord.length >= TODOS_17_RAMOS.length ? "MULTI_NICHO" : ord.join("+");
+}
+
+function atualizarResumoNichosNaTela() {
+  nichosSelecionados = parsearTagsNicho(nichosSelecionados.join("+"));
+  const btn = document.getElementById("lblBtnNichos");
+  const res = document.getElementById("lblResumoNichos");
+  if (nichosSelecionados.length >= TODOS_17_RAMOS.length) {
+    btn.textContent = "🎯 Todos os 17 Nichos Marcados";
+    res.textContent = "Todos os 17 Nichos (Multi-Ramo Completo)";
+  } else if (nichosSelecionados.length === 1) {
+    const r = TODOS_17_RAMOS.find(function(x) { return x.tag === nichosSelecionados[0]; });
+    btn.textContent = "🎯 1 Nicho: " + (r ? r.curto : nichosSelecionados[0]) + " (+ Marcar Outros)";
+    res.textContent = r ? r.completo : nichosSelecionados[0];
+  } else {
+    const nomes = nichosSelecionados.map(function(t) {
+      const achou = TODOS_17_RAMOS.find(function(x) { return x.tag === t; });
+      return achou ? achou.curto : t;
+    });
+    const topo = nomes.slice(0, 2).join(" + ") + (nomes.length > 2 ? " +" + (nomes.length - 2) : "");
+    btn.textContent = "🎯 " + nomes.length + " Nichos: " + topo;
+    res.textContent = nomes.join(" + ");
+  }
+}
+
+function abrirModalNichos() {
+  const cont = document.getElementById("containerCheckboxesNichos");
+  cont.innerHTML = "";
+  const setAt = new Set(nichosSelecionados);
+  TODOS_17_RAMOS.forEach(function(r) {
+    const div = document.createElement("div");
+    div.className = "niche-row";
+    div.dataset.busca = (r.tag + " " + r.curto + " " + r.completo).toLowerCase();
+    const chkAttr = setAt.has(r.tag) ? " checked" : "";
+    div.innerHTML = '<label class="chk-line"><input type="checkbox" class="chk-nicho-modal" value="' + r.tag + '"' + chkAttr + ' onchange="atualizarContadorModalNichos()"> <span>' + r.completo + '</span></label>';
+    cont.appendChild(div);
+  });
+  document.getElementById("txtBuscaNicho").value = "";
+  atualizarContadorModalNichos();
+  document.getElementById("modalNichos").classList.add("open");
+}
+
+function atualizarContadorModalNichos() {
+  const qtd = document.querySelectorAll(".chk-nicho-modal:checked").length;
+  document.getElementById("lblContagemModalNichos").textContent = qtd === TODOS_17_RAMOS.length ? "Todos (17)" : qtd + " marcado(s)";
+}
+
+function marcarTodosNichos(flag) {
+  document.querySelectorAll(".chk-nicho-modal").forEach(function(c) { c.checked = flag; });
+  atualizarContadorModalNichos();
+}
+
+function filtrarListaNichos() {
+  const q = document.getElementById("txtBuscaNicho").value.trim().toLowerCase();
+  document.querySelectorAll("#containerCheckboxesNichos .niche-row").forEach(function(row) {
+    row.style.display = (!q || row.dataset.busca.includes(q)) ? "" : "none";
+  });
+}
+
+function fecharModalNichos(confirmar) {
+  if (confirmar) {
+    const marcados = Array.from(document.querySelectorAll(".chk-nicho-modal:checked")).map(function(c) { return c.value; });
+    nichosSelecionados = marcados.length > 0 ? marcados : ["COMERCIO_GERAL"];
+    atualizarResumoNichosNaTela();
+    aplicarSugestaoModulosPorNichos();
+  }
+  document.getElementById("modalNichos").classList.remove("open");
+}
+
+function aplicarSugestaoModulosPorNichos() {
+  const niv = document.getElementById("cmbNivel").value;
+  let temOs = false, temImei = false;
+  nichosSelecionados.forEach(function(t) {
+    const def = TODOS_17_RAMOS.find(function(r) { return r.tag === t; });
+    if (def) { if (def.os) temOs = true; if (def.imei) temImei = true; }
+  });
+  if (niv === "COMPLETO_OS") {
+    if (temOs) document.getElementById("m_OS_BANCADA").checked = true;
+    document.getElementById("m_IMEI_TRADEIN").checked = temImei || nichosSelecionados.length >= TODOS_17_RAMOS.length;
+  }
+  recalcularPreco();
+}
+
+function aoMudarNivelPacote() {
+  const niv = document.getElementById("cmbNivel").value;
+  if (niv === "ESSENCIAL") {
+    MOD_IDS.forEach(function(id) { document.getElementById("m_" + id).checked = false; });
+  } else if (niv === "COMERCIO_PRO") {
+    MOD_IDS.forEach(function(id) { document.getElementById("m_" + id).checked = (id !== "OS_BANCADA" && id !== "IMEI_TRADEIN"); });
+  } else if (niv === "COMPLETO_OS") {
+    MOD_IDS.forEach(function(id) { document.getElementById("m_" + id).checked = (id !== "IMEI_TRADEIN"); });
+    aplicarSugestaoModulosPorNichos();
+  }
+  recalcularPreco();
+}
+
+function aoClicarModuloManual() {
+  document.getElementById("cmbNivel").value = "PERSONALIZADO";
+  recalcularPreco();
+}
+
+function formatarIsoLocal(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + d;
+}
+
+function aoMudarCicloPlano() {
+  const pl = document.getElementById("cmbPlano").value;
+  const hoje = new Date();
+  const inp = document.getElementById("txtValidade");
+  if (pl === "VITALICIA") {
+    inp.value = "9999-12-31";
+  } else if (pl === "ANUAL") {
+    const d = new Date(hoje); d.setFullYear(d.getFullYear() + 1); inp.value = formatarIsoLocal(d);
+  } else if (pl === "MENSAL") {
+    const d = new Date(hoje); d.setMonth(d.getMonth() + 1); inp.value = formatarIsoLocal(d);
+  } else {
+    const d = new Date(hoje); d.setDate(d.getDate() + 15); inp.value = formatarIsoLocal(d);
+  }
+  document.getElementById("chkHomologacao").checked = (pl === "TESTE_15_DIAS");
+  recalcularPreco();
+}
+
+function obterModulosAtivos() {
+  const m = ["PDV_CAIXA"];
+  MOD_IDS.forEach(function(id) { if (document.getElementById("m_" + id).checked) m.push(id); });
+  return m;
+}
+
+function recalcularPreco() {
+  const ciclo = document.getElementById("cmbPlano").value;
+  const niv = document.getElementById("cmbNivel").value;
+  const term = document.getElementById("cmbTerminal").value;
+  const lblP = document.getElementById("lblPrecoSugerido");
+  const lblD = document.getElementById("lblDicaUpgrade");
+
+  if (ciclo === "TESTE_15_DIAS") {
+    lblP.textContent = "💰 Valor Comercial: R$ 0,00 (Teste 15 Dias)";
+    lblD.textContent = "Dica: Entregue em Modo Homologação para o cliente treinar vendas e OS com tranquilidade.";
+    return;
+  }
+  const pEss = ciclo === "MENSAL" ? 49 : (ciclo === "ANUAL" ? 450 : 890);
+  const pPro = ciclo === "MENSAL" ? 69 : (ciclo === "ANUAL" ? 590 : 1090);
+  const pCmp = ciclo === "MENSAL" ? 89 : (ciclo === "ANUAL" ? 750 : 1390);
+  const extras = obterModulosAtivos().length - 1;
+  let val = pCmp;
+  if (niv === "ESSENCIAL") val = pEss;
+  else if (niv === "COMERCIO_PRO") val = pPro;
+  else if (niv === "PERSONALIZADO") {
+    const temOsImei = document.getElementById("m_OS_BANCADA").checked || document.getElementById("m_IMEI_TRADEIN").checked;
+    val = temOsImei ? pCmp : (extras >= 3 ? pPro : Math.round(pEss + extras * ((pPro - pEss) / 3)));
+  }
+  if (term === "ADICIONAL_REDE") val = val * 0.5;
+  const suf = ciclo === "MENSAL" ? "/mês" : (ciclo === "ANUAL" ? "/ano" : " único (Vitalício)");
+  lblP.textContent = "💰 Valor Sugerido: R$ " + val.toFixed(2).replace(".", ",") + suf + (term === "ADICIONAL_REDE" ? " [2º PC 50%]" : "");
+  lblD.textContent = ciclo === "VITALICIA"
+    ? "Upgrades Vitalícios: Essencial -> Pro (+R$ 250) | Pro -> Completo (+R$ 350)"
+    : "Upgrades Anuais: Essencial -> Pro (+R$ 140) | Pro -> Completo (+R$ 160)";
+}
+
+async function colarCodigoMaquinaInteligente() {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (!txt) return;
+    const m = txt.toUpperCase().match(/MCH-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/);
+    document.getElementById("txtMaquina").value = m ? m[0] : txt.trim().toUpperCase();
+    mostrarToast(m ? "✔ Código " + m[0] + " extraído!" : "📋 Texto colado!");
+  } catch (_) {
+    alert("Segure o dedo sobre o campo MCH-... e toque em Colar.");
+  }
+}
+
+const K256 = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+]);
+
+function sha256Js(msg) {
+  const len = msg.length;
+  const bitHi = Math.floor((len * 8) / 4294967296);
+  const bitLo = (len * 8) >>> 0;
+  const padLen = Math.ceil((len + 9) / 64) * 64;
+  const buf = new Uint8Array(padLen);
+  buf.set(msg);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, bitHi, false);
+  dv.setUint32(padLen - 4, bitLo, false);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const x = w[i - 15], y = w[i - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K256[i] + w[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  const out = new Uint8Array(32);
+  const outDv = new DataView(out.buffer);
+  outDv.setUint32(0, h0, false); outDv.setUint32(4, h1, false);
+  outDv.setUint32(8, h2, false); outDv.setUint32(12, h3, false);
+  outDv.setUint32(16, h4, false); outDv.setUint32(20, h5, false);
+  outDv.setUint32(24, h6, false); outDv.setUint32(28, h7, false);
+  return out;
+}
+
+function hmacSha256Js(key, msg) {
+  const k = key.length > 64 ? sha256Js(key) : key;
+  const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+  for (let i = 0; i < 64; i++) {
+    const b = i < k.length ? k[i] : 0;
+    ipad[i] = b ^ 0x36;
+    opad[i] = b ^ 0x5c;
+  }
+  const inner = new Uint8Array(64 + msg.length);
+  inner.set(ipad, 0); inner.set(msg, 64);
+  const ih = sha256Js(inner);
+  const outer = new Uint8Array(96);
+  outer.set(opad, 0); outer.set(ih, 64);
+  return sha256Js(outer);
+}
+
+async function pbkdf2Sha256Dual(pwdBytes, saltBytes, iterations, dkLen) {
+  if (window.crypto && window.crypto.subtle) {
+    try {
+      const k = await window.crypto.subtle.importKey("raw", pwdBytes, "PBKDF2", false, ["deriveBits"]);
+      const bits = await window.crypto.subtle.deriveBits({ name: "PBKDF2", salt: saltBytes, iterations: iterations, hash: "SHA-256" }, k, dkLen * 8);
+      return new Uint8Array(bits);
+    } catch (_) {}
+  }
+  const k = pwdBytes.length > 64 ? sha256Js(pwdBytes) : pwdBytes;
+  const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+  for (let i = 0; i < 64; i++) {
+    const b = i < k.length ? k[i] : 0;
+    ipad[i] = b ^ 0x36; opad[i] = b ^ 0x5c;
+  }
+  const inner32 = new Uint8Array(96);
+  const outer32 = new Uint8Array(96);
+  inner32.set(ipad, 0);
+  outer32.set(opad, 0);
+
+  const blocks = Math.ceil(dkLen / 32);
+  const dk = new Uint8Array(blocks * 32);
+  for (let blk = 1; blk <= blocks; blk++) {
+    const sb = new Uint8Array(saltBytes.length + 4);
+    sb.set(saltBytes, 0);
+    sb[saltBytes.length] = (blk >>> 24) & 255;
+    sb[saltBytes.length + 1] = (blk >>> 16) & 255;
+    sb[saltBytes.length + 2] = (blk >>> 8) & 255;
+    sb[saltBytes.length + 3] = blk & 255;
+
+    let u = hmacSha256Js(k, sb);
+    const t = new Uint8Array(u);
+    for (let it = 1; it < iterations; it++) {
+      inner32.set(u, 64);
+      const ih = sha256Js(inner32);
+      outer32.set(ih, 64);
+      u = sha256Js(outer32);
+      for (let j = 0; j < 32; j++) t[j] ^= u[j];
+    }
+    dk.set(t, (blk - 1) * 32);
+  }
+  return dk.slice(0, dkLen);
+}
+
+function b64UrlEncode(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64UrlDecode(str) {
+  let s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function bytesToBigInt(bytes) {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, "0");
+  return BigInt("0x" + (hex || "0"));
+}
+
+function bigIntToBytes(bn, len) {
+  let hex = bn.toString(16);
+  if (hex.length % 2) hex = "0" + hex;
+  while (hex.length < len * 2) hex = "0" + hex;
+  const out = new Uint8Array(len);
+  for (let i = 0; i < len; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+  return out;
+}
+
+function modPow(base, exp, mod) {
+  let res = 1n;
+  let b = ((base % mod) + mod) % mod;
+  let e = exp;
+  while (e > 0n) {
+    if ((e & 1n) === 1n) res = (res * b) % mod;
+    e >>= 1n;
+    b = (b * b) % mod;
+  }
+  return res;
+}
+
+function modInverse(a, m) {
+  let m0 = m, x0 = 0n, x1 = 1n;
+  let cur = ((a % m) + m) % m;
+  while (cur > 1n) {
+    const q = cur / m0;
+    let t = m0; m0 = cur % m0; cur = t;
+    t = x0; x0 = x1 - q * x0; x1 = t;
+  }
+  if (x1 < 0n) x1 += m;
+  return x1;
+}
+
+async function desbloquearCofreRsa(vaultToken, senha) {
+  const hashId = vaultToken.slice(-24) + "|" + senha;
+  if (cacheChaveDesbloqueada && cacheChaveDesbloqueada.hashId === hashId) {
+    return cacheChaveDesbloqueada;
+  }
+
+  if (!vaultToken || !vaultToken.startsWith("NLVAULT3.")) {
+    throw new Error("Vincule primeiro o seu Cofre Mestre (botão '🔐 Vincular Cofre' no topo).");
+  }
+  const raw = b64UrlDecode(vaultToken.substring(9));
+  if (raw.length !== 328) throw new Error("Código NLVAULT3 truncado ou inválido.");
+
+  const salt = raw.slice(0, 16);
+  const iv = raw.slice(16, 32);
+  const cipher = raw.slice(32, 296);
+  const tag = raw.slice(296, 328);
+
+  const pwdBytes = new TextEncoder().encode(senha);
+  const pref = new TextEncoder().encode("NLVAULT3");
+  const macData = new Uint8Array(pref.length + 16 + 16 + 264);
+  macData.set(pref, 0); macData.set(salt, 8); macData.set(iv, 24); macData.set(cipher, 40);
+
+  let encKey = null;
+  let tagValida = false;
+  const iteracoesTeste = [300000, 100000];
+  for (let idxIt = 0; idxIt < iteracoesTeste.length; idxIt++) {
+    const dkCand = await pbkdf2Sha256Dual(pwdBytes, salt, iteracoesTeste[idxIt], 64);
+    const macCand = dkCand.slice(32, 64);
+    const calcTag = hmacSha256Js(macCand, macData);
+    let diff = 0;
+    for (let i = 0; i < 32; i++) diff |= (tag[i] ^ calcTag[i]);
+    if (diff === 0) {
+      encKey = dkCand.slice(0, 32);
+      tagValida = true;
+      break;
+    }
+  }
+  if (!tagValida || !encKey) throw new Error("Senha do Cofre Mestre incorreta!");
+
+  const ks = new Uint8Array(288);
+  const blkIn = new Uint8Array(20);
+  blkIn.set(iv, 0);
+  for (let b = 1; b <= 9; b++) {
+    blkIn[19] = b;
+    ks.set(hmacSha256Js(encKey, blkIn), (b - 1) * 32);
+  }
+
+  const plain = new Uint8Array(264);
+  for (let i = 0; i < 264; i++) plain[i] = cipher[i] ^ ks[i];
+  if (plain[0] !== 0x4E || plain[1] !== 0x4C || plain[2] !== 0x56 || plain[3] !== 0x33) {
+    throw new Error("Assinatura interna do cofre inválida.");
+  }
+
+  const e = bytesToBigInt(plain.slice(4, 8));
+  const p = bytesToBigInt(plain.slice(8, 136));
+  const q = bytesToBigInt(plain.slice(136, 264));
+  const n = p * q;
+  const phi = (p - 1n) * (q - 1n);
+  const d = modInverse(e, phi);
+  const dp = d % (p - 1n);
+  const dq = d % (q - 1n);
+  const qi = modInverse(q, p);
+
+  cacheChaveDesbloqueada = { hashId: hashId, e: e, p: p, q: q, n: n, dp: dp, dq: dq, qi: qi };
+  return cacheChaveDesbloqueada;
+}
+
+function assinarPayloadRsa2048Pkcs1(chave, payloadBytes) {
+  const digest = sha256Js(payloadBytes);
+  const derPrefix = new Uint8Array([0x30,0x31,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x01,0x05,0x00,0x04,0x20]);
+  const em = new Uint8Array(256);
+  em[0] = 0x00; em[1] = 0x01;
+  for (let i = 2; i < 204; i++) em[i] = 0xFF;
+  em[204] = 0x00;
+  em.set(derPrefix, 205);
+  em.set(digest, 224);
+
+  const m = bytesToBigInt(em);
+  const s1 = modPow(m % chave.p, chave.dp, chave.p);
+  const s2 = modPow(m % chave.q, chave.dq, chave.q);
+  let sub = (s1 - s2) % chave.p;
+  if (sub < 0n) sub += chave.p;
+  const h = (chave.qi * sub) % chave.p;
+  const s = s2 + h * chave.q;
+
+  if (modPow(s, chave.e, chave.n) !== m) {
+    throw new Error("Falha na autoverificação criptográfica RSA-2048.");
+  }
+  return bigIntToBytes(s, 256);
+}
+
+async function emitirChaveSl1() {
+  const btn = document.getElementById("btnEmitirSl1");
+  try {
+    const cliente = document.getElementById("txtCliente").value.trim();
+    const docLimpo = document.getElementById("txtDoc").value.replace(/\D/g, "");
+    const whats = document.getElementById("txtWhats").value.trim();
+    const maq = document.getElementById("txtMaquina").value.trim().toUpperCase();
+    const term = document.getElementById("cmbTerminal").value;
+    const nivel = document.getElementById("cmbNivel").value;
+    const plano = document.getElementById("cmbPlano").value;
+    const validaAte = plano === "VITALICIA" ? "9999-12-31" : document.getElementById("txtValidade").value.trim();
+    const homol = document.getElementById("chkHomologacao").checked;
+    const senha = document.getElementById("txtSenhaCofre").value.trim();
+
+    if (!cliente) throw new Error("Informe o Nome da Loja / Cliente.");
+    if (docLimpo.length !== 11 && docLimpo.length !== 14) throw new Error("Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido.");
+    if (!maq || maq.length < 8) throw new Error("Informe o Código da Máquina (MCH-...).");
+    if (!validaAte) throw new Error("Informe a data de validade.");
+    if (!senha) throw new Error("Digite a senha do seu Cofre Mestre.");
+
+    const vault = await carregarVaultPersistente();
+    btn.disabled = true;
+    btn.textContent = "⏳ Assinando RSA-2048...";
+    await new Promise(function(r) { setTimeout(r, 20); });
+
+    const chaveRsa = await desbloquearCofreRsa(vault, senha);
+    const modsCsv = obterModulosAtivos().join(",");
+    const nichoStr = serializarTagsParaChave(nichosSelecionados);
+    const ambStr = homol ? "HOMOLOGACAO" : "PRODUCAO";
+
+    const payloadObj = {
+      Produto: "SISTEMALOJA_ERP",
+      NomeCliente: cliente,
+      Documento: docLimpo,
+      CodigoMaquina: maq,
+      TipoPlano: plano,
+      ValidaAte: validaAte,
+      EmitidaEm: formatarIsoLocal(new Date()),
+      NivelPacote: nivel,
+      ModulosAtivos: modsCsv,
+      NichoVocacao: nichoStr,
+      PapelTerminal: term,
+      AmbienteOperacao: ambStr
+    };
+
+    const payloadBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+    const sigBytes = assinarPayloadRsa2048Pkcs1(chaveRsa, payloadBytes);
+    const tokenSl1 = "SL1." + b64UrlEncode(payloadBytes) + "." + b64UrlEncode(sigBytes);
+
+    document.getElementById("txtChaveSaida").value = tokenSl1;
+    copiarTexto(tokenSl1);
+
+    registrarNoHistoricoLocal({
+      data: formatarIsoLocal(new Date()) + " " + new Date().toTimeString().slice(0, 5),
+      cliente: cliente, doc: docLimpo, whats: whats, maq: maq, term: term,
+      nivel: nivel, plano: plano, validaAte: validaAte,
+      nicho: nichoStr, mods: modsCsv, homol: homol
+    });
+
+    mostrarToast("✔ Chave SL1 gerada e copiada!");
+  } catch (e) {
+    alert(e.message || String(e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔑 EMITIR E COPIAR CHAVE SL1";
+  }
+}
+
+function copiarTexto(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).catch(function() { fallbackCopy(t); });
+  } else {
+    fallbackCopy(t);
+  }
+}
+
+function fallbackCopy(t) {
+  const ta = document.createElement("textarea");
+  ta.value = t;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+}
+
+function copiarChaveEmitida() {
+  const ch = document.getElementById("txtChaveSaida").value.trim();
+  if (!ch) { alert("Emita a chave primeiro."); return; }
+  copiarTexto(ch);
+  mostrarToast("📋 Chave SL1 copiada!");
+}
+
+function enviarChaveWhatsApp() {
+  const ch = document.getElementById("txtChaveSaida").value.trim();
+  if (!ch) { alert("Emita a chave primeiro antes de enviar."); return; }
+  const cli = document.getElementById("txtCliente").value.trim();
+  const maq = document.getElementById("txtMaquina").value.trim().toUpperCase();
+  const val = document.getElementById("cmbPlano").value === "VITALICIA" ? "Vitalícia" : document.getElementById("txtValidade").value;
+  const nivSel = document.getElementById("cmbNivel");
+  const nivTxt = nivSel.options[nivSel.selectedIndex].text;
+  const homol = document.getElementById("chkHomologacao").checked;
+
+  const linhaHomol = homol
+    ? "• Ambiente: *🧪 Homologação / Treinamento* (teste vendas e OS à vontade; ao final, viramos a chave mantendo seus cadastros!)\n"
+    : "";
+
+  const msg =
+    "Olá *" + cli + "*! Segue sua Chave de Licença do *NexoLoja ERP & PDV*:\n\n" +
+    "• Terminal: *" + maq + "*\n" +
+    "• Pacote: *" + nivTxt + "* (Validade: *" + val + "*)\n" +
+    "• Vocação: *" + document.getElementById("lblResumoNichos").textContent + "*\n" +
+    linhaHomol + "\n" + ch + "\n\n" +
+    "Em 1ª instalação, cole na tela inicial (login *admin* + senha provisória exclusiva exibida no 1º acesso). Para Upgrade, Renovação ou Virada p/ Produção, cole em *[F7] -> 🚀 Meu Plano & Upgrade*!";
+
+  let fone = document.getElementById("txtWhats").value.replace(/\D/g, "");
+  if (fone.length >= 10 && !fone.startsWith("55")) fone = "55" + fone;
+  const url = fone.length >= 12
+    ? "https://wa.me/" + fone + "?text=" + encodeURIComponent(msg)
+    : "https://wa.me/?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
+}
+
+function lerHistoricoLocal() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_HIST_KEY) || "[]"); }
+  catch (_) { return []; }
+}
+
+function registrarNoHistoricoLocal(reg) {
+  const lista = lerHistoricoLocal();
+  lista.unshift(reg);
+  if (lista.length > 150) lista.length = 150;
+  try { localStorage.setItem(STORAGE_HIST_KEY, JSON.stringify(lista)); } catch (_) {}
+  renderizarHistoricoLocal();
+}
+
+function renderizarHistoricoLocal() {
+  const cont = document.getElementById("listaHistoricoMobile");
+  const lista = lerHistoricoLocal();
+  if (!lista.length) {
+    cont.innerHTML = "Nenhuma chave emitida neste aparelho ainda.";
+    return;
+  }
+  cont.innerHTML = "";
+  lista.slice(0, 30).forEach(function(r, idx) {
+    const d = document.createElement("div");
+    d.className = "hist-item";
+    const tagAmb = r.homol ? " 🧪[HOMOL]" : "";
+    d.innerHTML =
+      '<div class="hist-top"><span>' + r.cliente + '</span><span>' + r.plano + tagAmb + '</span></div>' +
+      '<div class="hist-mid">' + r.maq + ' • Val: ' + r.validaAte + '</div>' +
+      '<div class="hist-bot">' + r.data + ' • ' + r.nicho + '</div>';
+    d.onclick = function() { carregarRegistroHistorico(idx); };
+    cont.appendChild(d);
+  });
+}
+
+function carregarRegistroHistorico(idx) {
+  const r = lerHistoricoLocal()[idx];
+  if (!r) return;
+  document.getElementById("txtCliente").value = r.cliente || "";
+  document.getElementById("txtDoc").value = r.doc || "";
+  document.getElementById("txtWhats").value = r.whats || "";
+  document.getElementById("txtMaquina").value = r.maq || "";
+  document.getElementById("cmbTerminal").value = r.term || "PRINCIPAL";
+  document.getElementById("cmbNivel").value = r.nivel || "COMPLETO_OS";
+  document.getElementById("cmbPlano").value = r.plano || "ANUAL";
+  document.getElementById("txtValidade").value = r.validaAte || formatarIsoLocal(new Date());
+  document.getElementById("chkHomologacao").checked = !!r.homol;
+
+  nichosSelecionados = parsearTagsNicho(r.nicho || "COMERCIO_GERAL");
+  atualizarResumoNichosNaTela();
+
+  const setM = new Set((r.mods || "").split(",").map(function(s) { return s.trim(); }));
+  MOD_IDS.forEach(function(id) { document.getElementById("m_" + id).checked = setM.has(id); });
+  recalcularPreco();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  mostrarToast("✔ Cliente carregado p/ renovar ou virar chave!");
+}
+
+function exportarHistoricoCsv() {
+  const lista = lerHistoricoLocal();
+  if (!lista.length) { alert("Histórico vazio."); return; }
+  const linhas = ["DataHora;Cliente;Documento;CodigoMaquina;Plano;ValidaAte;Nicho;Modulos;Ambiente"];
+  lista.forEach(function(r) {
+    const cli = (r.cliente || "").replace(/;/g, " ");
+    linhas.push(r.data + ";" + cli + ";" + r.doc + ";" + r.maq + ";" + r.plano + "_" + r.nivel + ";" + r.validaAte + ";" + r.nicho + ";" + r.mods + ";" + (r.homol ? "HOMOLOGACAO" : "PRODUCAO"));
+  });
+  const blob = new Blob(["\uFEFF" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "historico_licencas_mobile_sl1.csv";
+  a.click();
+}
+
+window.addEventListener("DOMContentLoaded", async function() {
+  inicializarPwa();
+  aoMudarCicloPlano();
+  atualizarResumoNichosNaTela();
+  renderizarHistoricoLocal();
+  await carregarVaultPersistente();
+});
+</script>
+</body>
+</html>
